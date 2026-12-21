@@ -59,7 +59,7 @@ export default function QuickBooking() {
                    tracking-widest text-white transition-colors
                    hover:bg-primary-dark"
       >
-        Request
+        FREE QUOTE
         <ArrowRightIcon className="size-5 shrink-0" />
       </button>
     </form>

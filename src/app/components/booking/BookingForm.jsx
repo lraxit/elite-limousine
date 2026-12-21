@@ -18,6 +18,8 @@ import { ArrowDownIcon, ArrowUpIcon, CheckIcon, PlusIcon, XMarkIcon } from '@her
 import { Section } from '@/app/components/Section'
 import { cars } from '@/app/data/vehicles'
 import { packages } from '@/app/data/packages'
+import { localNow, maxBookingDate } from '@/app/lib/bookingDates'
+import { isValidAddress, addressFormatMessage } from '@/app/lib/bookingValidation'
 
 // ── SETTINGS ────────────────────────────────────────────────────────────────
 const settings = {
@@ -51,7 +53,7 @@ const settings = {
     timeZone: 'America/Los_Angeles',
     timeZoneLabel: 'PT',
     maxNotes: 1500,
-    addressPlaceholder: 'Street address and city, or airport',
+    addressPlaceholder: 'Street address, airport, or venue and city',
     showVehicleImages: true,
     showPackages: true,
   },
@@ -76,7 +78,7 @@ const { useStepper, steps } = defineStepper([
     id: 'details',
     title: titles.details,
     Component: TripDetails,
-    fields: ['date', 'time', 'passengers', 'pickup', 'stops', 'dropoff', 'answers', 'notes'],
+    fields: ['date', 'time', 'passengers', 'pickup', 'pickupUnit', 'stops', 'dropoff', 'dropoffUnit', 'answers', 'notes'],
   },
   {
     id: 'contact',
@@ -100,7 +102,9 @@ const defaultValues = {
   vehicle: '',
   package: '',
   pickup: '',
+  pickupUnit: '',
   dropoff: '',
+  dropoffUnit: '',
   stops: [],
   date: '',
   time: '',
@@ -123,22 +127,10 @@ function capacity(slug) {
   return Number(range.match(/\d+/g)?.at(-1)) || undefined
 }
 
-function localNow() {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: trip.timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date())
-  const { year, month, day, hour, minute } = Object.fromEntries(parts.map(p => [p.type, p.value]))
-  return `${year}-${month}-${day}T${hour}:${minute}`
-}
-
 // ── VALIDATION ──────────────────────────────────────────────────────────────
-const address = z.string().trim().min(1, 'Enter an address or airport.').max(250)
+const address = z.string().trim().min(1, 'Enter an address or airport.')
+  .max(250)
+  .refine(isValidAddress, addressFormatMessage)
 const place = z.object({ latitude: z.string(), longitude: z.string(), placeId: z.string() }).optional()
 const bookingSchema = z
   .object({
@@ -149,7 +141,8 @@ const bookingSchema = z
         value => !value || (trip.showPackages && Object.hasOwn(packageList, value)),
         'Choose a valid package.',
       ),
-    date: z.iso.date('Choose a pickup date.'),
+    date: z.iso.date('Choose a pickup date.')
+      .refine(value => value <= maxBookingDate(), 'Bookings cannot be more than one year in advance.'),
     time: z.iso.time({ precision: -1, error: 'Choose a pickup time.' }),
     passengers: z
       .string()
@@ -158,9 +151,15 @@ const bookingSchema = z
         'Enter a whole number of passengers above zero.',
       ),
     pickup: address,
+    pickupUnit: z.string().trim().max(60).default(''),
     pickupPlace: place,
-    stops: z.array(z.object({ address, place })),
+    stops: z.array(z.object({
+      address,
+      place,
+      unit: z.string().trim().max(60).default(''),
+    })),
     dropoff: address,
+    dropoffUnit: z.string().trim().max(60).default(''),
     dropoffPlace: place,
     firstName: z.string().trim().min(1, 'Enter your first name.').max(60),
     lastName: z.string().trim().min(1, 'Enter your last name.').max(60),
@@ -219,7 +218,7 @@ function buildBooking(data) {
       dropoffLongitude: dropoffPlace.longitude,
       dropoffPlaceId: dropoffPlace.placeId,
     }),
-    stops: data.stops.map(({ address, place }) => ({ address, ...place })),
+    stops: data.stops.map(({ address, unit, place }) => ({ address, unit, ...place })),
     answers,
   }
 }
@@ -251,6 +250,7 @@ function initialBooking(query) {
     vehicle: vehicles.some(([slug]) => slug === vehicle) ? vehicle : '',
     package: trip.showPackages && Object.hasOwn(packageList, pkg) ? pkg : '',
     pickup,
+    pickupUnit: (query.get('pickupUnit') || '').trim().slice(0, 60),
     pickupPlace: pickup ? readPlace(query, 'pickup') : undefined,
     date: z.iso.date().safeParse(date).success ? date : '',
     passengers: /^[1-9]\d*$/.test(passengers) ? passengers : '',
@@ -296,7 +296,7 @@ function BookingSteps({ onSubmit, query }) {
     resolver: zodResolver(bookingSchema),
     mode: 'onTouched',
   })
-  const heading = useRef( (null))
+  const heading = useRef(null)
   const previousStep = useRef(stepper.index)
   const busy = useRef(false)
   const [pending, setPending] = useState(false)
@@ -602,9 +602,9 @@ function useBookingForm() {
 }
 // The optional props in PickupLocation.jsx default to undefined. Describe
 // its controlled interface here so editors can check the bindings below.
-const PickupLocation =  (PickupLocationInput)
+const PickupLocation = PickupLocationInput
 
-function LocationField({ name, label, placeName }) {
+function LocationField({ name, label, placeName, unitName }) {
   const { control, setValue } = useBookingForm()
   const { field, fieldState } = useController({ control, name })
   return (
@@ -632,6 +632,14 @@ function LocationField({ name, label, placeName }) {
         />
       </div>
       <ErrorMessage name={name} />
+      <div className="mt-3">
+        <Field
+          name={unitName}
+          label="Address line 2 (optional)"
+          placeholder="Apartment, suite, unit, etc."
+          maxLength={60}
+        />
+      </div>
     </div>
   )
 }
@@ -643,7 +651,7 @@ function TripDetails() {
   return (
     <div className="space-y-5">
       <div className={grid}>
-        <Field name="date" label="Pickup date" type="date" min={localNow().slice(0, 10)} />
+        <Field name="date" label="Pickup date" type="date" min={localNow().slice(0, 10)} max={maxBookingDate()} />
         <Field name="time" label={`Pickup time (${trip.timeZoneLabel})`} type="time" />
         <Field
           name="passengers"
@@ -654,9 +662,9 @@ function TripDetails() {
           step="1"
         />
       </div>
-      <LocationField name="pickup" placeName="pickupPlace" label="Pickup location" />
+      <LocationField name="pickup" placeName="pickupPlace" unitName="pickupUnit" label="Pickup location" />
       <Stops />
-      <LocationField name="dropoff" placeName="dropoffPlace" label="Drop-off location" />
+      <LocationField name="dropoff" placeName="dropoffPlace" unitName="dropoffUnit" label="Drop-off location" />
       {packageQuestions(pkg).map(question => (
         <Field
           key={question.id}
@@ -681,7 +689,7 @@ function TripDetails() {
 function Stops() {
   const { control } = useBookingForm()
   const { fields, append, move, remove } = useFieldArray({ control, name: 'stops' })
-  const dragged = useRef( (null))
+  const dragged = useRef(null)
   return (
     <div className="space-y-3">
       {fields.map((stop, index) => (
@@ -699,6 +707,7 @@ function Stops() {
             <LocationField
               name={`stops.${index}.address`}
               placeName={`stops.${index}.place`}
+              unitName={`stops.${index}.unit`}
               label={`Stop ${index + 1}`}
             />
           </div>
@@ -748,7 +757,7 @@ function Stops() {
       ))}
       <button
         type="button"
-        onClick={() => append({ address: '' })}
+        onClick={() => append({ address: '', unit: '' })}
         className="flex cursor-pointer items-center gap-2 py-1 text-sm font-medium text-(--booking-primary) hover:underline"
       >
         <PlusIcon className="size-4" />
@@ -781,9 +790,9 @@ function Review({ stepper, pending }) {
     details: [
       ['Pickup', `${data.date} at ${data.time} ${trip.timeZoneLabel}`],
       ['Passengers', data.passengers],
-      ['From', data.pickup],
-      ...data.stops.map((stop, index) => [`Stop ${index + 1}`, stop.address]),
-      ['To', data.dropoff],
+      ['From', [data.pickup, data.pickupUnit].filter(Boolean).join(', ')],
+      ...data.stops.map((stop, index) => [`Stop ${index + 1}`, [stop.address, stop.unit].filter(Boolean).join(', ')]),
+      ['To', [data.dropoff, data.dropoffUnit].filter(Boolean).join(', ')],
       ...packageQuestions(data.package).map(({ id, label }) => [label, data.answers[id]]),
       ['Special requests', data.notes],
     ],

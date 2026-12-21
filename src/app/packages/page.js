@@ -21,3 +21,10 @@ export default function Packages() {
     </main>
   )
 }
+
+
+export const metadata = {
+  alternates: {
+    canonical: 'https://www.elimoinc.com/packages',
+  },
+}

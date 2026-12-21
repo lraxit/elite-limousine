@@ -2,8 +2,12 @@ import { z } from 'zod'
 import { createHash } from 'node:crypto'
 import { cars } from '@/app/data/vehicles'
 import { packages } from '@/app/data/packages'
+import { localNow, maxBookingDate } from '@/app/lib/bookingDates'
+import { isValidAddress, addressFormatMessage } from '@/app/lib/bookingValidation'
 
 const field = (max) => z.string().trim().min(1).max(max)
+const unit = z.string().trim().max(60).default('')
+const address = field(250).refine(isValidAddress, addressFormatMessage)
 
 const schema = z.object({
   firstName: field(60),
@@ -23,14 +27,27 @@ const schema = z.object({
   date: z.iso.date(),
   time: z.iso.time({ precision: -1 }),
   passengers: z.number().int().positive(),
-  pickup: field(250),
-  dropoff: field(250),
+  pickup: address,
+  pickupUnit: unit,
+  dropoff: address,
+  dropoffUnit: unit,
   stops: z
-    .array(z.object({ address: field(250) }))
+    .array(z.object({ address, unit }))
     .max(50)
     .default([]),
   answers: z.record(field(80), z.string().max(1500)).default({}),
   notes: z.string().trim().max(1500).default(''),
+}).superRefine((data, ctx) => {
+  const now = new Date()
+  const current = localNow(now)
+
+  if (data.date < current.slice(0, 10)) {
+    ctx.addIssue({ code: 'custom', path: ['date'], message: 'Choose today or a later date.' })
+  } else if (data.date > maxBookingDate(now)) {
+    ctx.addIssue({ code: 'custom', path: ['date'], message: 'Bookings cannot be more than one year in advance.' })
+  } else if (`${data.date}T${data.time}` <= current) {
+    ctx.addIssue({ code: 'custom', path: ['time'], message: 'Choose a future pickup time.' })
+  }
 })
 
 function escape(value) {
@@ -65,11 +82,13 @@ function message(b, internal) {
     ],
     ['Passengers', b.passengers],
     ['Pickup location', b.pickup],
-    ...b.stops.map(({ address }, i) => [
-      'Stop ' + (i + 1),
-      address,
+    ['Pickup address line 2', b.pickupUnit],
+    ...b.stops.flatMap(({ address, unit }, i) => [
+      ['Stop ' + (i + 1), address],
+      ['Stop ' + (i + 1) + ' address line 2', unit],
     ]),
     ['Drop-off location', b.dropoff],
+    ['Drop-off address line 2', b.dropoffUnit],
     ...Object.entries(b.answers).map(([key, value]) => [
       key
         .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -108,9 +127,7 @@ function message(b, internal) {
 
       <div style="padding:20px">
         <h2 style="color:#092477">${title}</h2>
-
         <p>${escape(intro).replaceAll('\n', '<br>')}</p>
-
         <h3>Trip details</h3>
 
         <table style="width:100%;border-collapse:collapse;font:14px Arial,sans-serif">
@@ -179,7 +196,6 @@ export async function POST(request) {
   const inbox = process.env.QUOTE_INBOX?.trim()
   const live = process.env.QUOTE_EMAIL_MODE?.trim() === 'live'
 
-  // Validate email configuration
   const configuration = {
     RESEND_API_KEY: !!key,
     QUOTE_FROM: z.email().safeParse(sender).success,
@@ -188,7 +204,6 @@ export async function POST(request) {
 
   if (Object.values(configuration).includes(false)) {
     console.error('Invalid email configuration:', configuration)
-
     return fail('Email is not configured', 500)
   }
 
@@ -198,8 +213,6 @@ export async function POST(request) {
 
   const from = `Elite Limousine <${sender}>`
 
-  // Live mode sends both emails.
-  // Preview mode sends only to the business inbox.
   const email = live
     ? [
         {
@@ -266,7 +279,6 @@ export async function POST(request) {
       error: result?.name,
       requestId: response.headers.get('x-request-id'),
     })
-
   } catch (error) {
     console.error('Resend request failed', {
       endpoint,

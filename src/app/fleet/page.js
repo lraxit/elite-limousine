@@ -19,3 +19,10 @@ export default function Fleet() {
     </div>
   )
 }
+
+export const metadata = {
+  alternates: {
+    canonical: 'https://www.elimoinc.com/fleet',
+  },
+}
+

@@ -12,6 +12,20 @@ export const packages = {
       { id: 'duration', label: 'Requested tour length', placeholder: 'e.g. 2 hours' },
     ],
   },
+  quinceanera: {
+    title: 'Quinceañera Transportation',
+    description: 'Coming soon',
+    thumbnailImage: `${images}/quinceanera/thumbnail.png`,
+    images: [],
+    questions: [],
+  },
+  concerts: {
+    title: 'Concerts & Sporting Events',
+    description: 'Avoid the stress of parking and traffic and start the party prior to arriving at your event.',
+    thumbnailImage: `${images}/concerts/thumbnail.png`,
+    images: [],
+    questions: [],
+  },
   prom: {
     title: 'Prom & Graduation',
     description:

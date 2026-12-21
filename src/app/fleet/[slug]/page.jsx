@@ -84,3 +84,13 @@ export default async function VehiclePage({ params }) {
     </main>
   )
 }
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+
+  return {
+    alternates: {
+      canonical: `https://www.elimoinc.com/fleet/${slug}`,
+    },
+  }
+}

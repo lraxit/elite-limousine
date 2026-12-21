@@ -7,3 +7,9 @@ export default function BookPage() {
     </main>
   )
 }
+
+export const metadata = {
+  alternates: {
+    canonical: 'https://www.elimoinc.com/book',
+  },
+}

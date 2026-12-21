@@ -22,9 +22,9 @@ export default function Hero() {
       {/* Text */}
       <Section className="relative flex min-h-140 flex-col items-start justify-center lg:min-h-160">
         <h1 className="font-serif text-6xl text-primary-dark md:text-8xl lg:text-9xl">
-          Make an
+          Arrive in
           <span className="block italic text-primary">
-            entrance
+            Style
           </span>
         </h1>
 

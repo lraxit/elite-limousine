@@ -31,3 +31,12 @@ export default async function PackagePage({ params }) {
     </main>
   )
 }
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+
+  return {
+    alternates: {
+      canonical: `https://www.elimoinc.com/packages/${slug}`,
+    },
+  }
+}

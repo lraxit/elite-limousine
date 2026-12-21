@@ -42,6 +42,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50">
       <div className="grid items-center bg-primary-dark px-2 py-2 xl:grid-cols-[1fr_auto_1fr] xl:px-6">
         <div className="hidden xl:block" />
+
         <p className="text-center text-[10px] uppercase tracking-widest text-slate-200 sm:text-xs">
           Exceptional service • Every occasion
         </p>
@@ -49,6 +50,7 @@ export default function Navbar() {
           href="/privacy"
           className="hidden justify-self-end text-xs text-slate-300 hover:underline xl:block"
         >
+
           Privacy Policy
         </Link>
       </div>
@@ -102,7 +104,7 @@ export default function Navbar() {
           <div className="hidden items-center gap-12 pl-12 xl:flex">
             {navigationButtons.slice(3).map(renderButton)}
             <ArrowLink href="/book" className="px-6 py-3 text-xs">
-              Book Now
+              FREE QUOTE
             </ArrowLink>
           </div>
         </div>
