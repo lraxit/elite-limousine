@@ -14,7 +14,7 @@ export const packages = {
   },
   quinceanera: {
     title: 'Quinceañera Transportation',
-    description: 'Coming soon',
+    description: 'Celebrate her special day in style with luxury transportation fit for a quinceañera. From the grand entrance to the final dance, Elite Limousine provides an elegant and memorable experience for the guest of honor, her court, and loved ones, making every moment of her milestone celebration unforgettable.',
     thumbnailImage: `${images}/quinceanera/thumbnail.png`,
     images: [],
     questions: [],
