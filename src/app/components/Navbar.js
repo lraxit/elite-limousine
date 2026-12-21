@@ -46,11 +46,11 @@ export default function Navbar() {
         <p className="text-center text-[10px] uppercase tracking-widest text-slate-200 sm:text-xs">
           Exceptional service • Every occasion
         </p>
-
         <Link
           href="/privacy"
           className="hidden justify-self-end text-xs text-slate-300 hover:underline xl:block"
         >
+
           Privacy Policy
         </Link>
       </div>
@@ -62,95 +62,56 @@ export default function Navbar() {
         }}
         className="bg-stone-50/95 shadow-md backdrop-blur-xl"
       >
-        {/* Mobile navigation */}
-        <div className="relative flex h-16 items-center justify-between px-3 sm:px-6 xl:hidden">
+        <div className="mx-auto grid h-16 max-w-screen-2xl grid-cols-[1fr_auto_1fr] items-center px-3 sm:px-6 xl:h-20 xl:gap-6 xl:px-12">
           <button
             type="button"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-controls="mobile-menu"
             aria-expanded={open}
-            onClick={() => setOpen((prev) => !prev)}
-            className="relative z-20 flex size-12 cursor-pointer
-                       items-center justify-center text-primary-dark"
+            onClick={() => setOpen(!open)}
+            className="grid size-11 place-items-center text-primary-dark xl:hidden"
           >
-            {open ? (
-              <XMarkIcon className="pointer-events-none size-8" />
-            ) : (
-              <Bars3Icon className="pointer-events-none size-8" />
-            )}
+            {open ? <XMarkIcon className="size-7" /> : <Bars3Icon className="size-7" />}
           </button>
 
-          <Link
-            href="/"
-            onClick={() => setOpen(false)}
-            aria-label="Elite Limousine home"
-            className="absolute left-1/2 top-0 z-10 flex h-full
-                       w-[28vw] max-w-48 -translate-x-1/2
-                       items-center justify-center"
-          >
-            <img
-              src="/images/logo.png"
-              alt="Elite Limousine"
-              className="h-24 w-full translate-y-5 scale-125 object-contain drop-shadow-lg
-                         [clip-path:ellipse(52%_41%_at_50%_48%)]"
-            />
-          </Link>
-
-          <Link
-            href="/book"
-            onClick={() => setOpen(false)}
-            className="relative z-20 flex min-h-12 w-[31vw] min-w-24
-                       max-w-40 items-center justify-center whitespace-nowrap
-                       bg-primary px-3 text-xs font-medium uppercase
-                       tracking-wide text-white transition-colors
-                       hover:bg-primary-dark sm:text-sm"
-          >
-            FREE QUOTE
-          </Link>
-        </div>
-
-        {/* Desktop navigation */}
-        <div
-          className="mx-auto hidden h-20 max-w-screen-2xl
-                     grid-cols-[1fr_auto_1fr] items-center
-                     gap-6 px-12 xl:grid"
-        >
-          <div className="flex items-center justify-end gap-12 pr-12">
+          <div className="hidden items-center justify-end gap-12 pr-12 xl:flex">
             {navigationButtons.slice(0, 3).map(renderButton)}
           </div>
 
-          <div className="relative h-full w-72">
+          <div className="relative h-full w-[38vw] max-w-52 xl:w-72 xl:max-w-none">
             <Link
               href="/"
+              onClick={() => setOpen(false)}
               aria-label="Elite Limousine home"
               className="absolute inset-x-0 top-0 flex justify-center"
             >
               <img
                 src="/images/logo.png"
                 alt="Elite Limousine"
-                className="h-40 w-auto max-w-none shrink-0 object-contain
-                           drop-shadow-lg transition-transform duration-100
-                           hover:scale-105
-                           [clip-path:ellipse(52%_41%_at_50%_48%)]"
+                className="h-20 w-full object-contain drop-shadow-lg transition-transform duration-100 hover:scale-105 sm:h-24 xl:h-40 xl:w-auto xl:max-w-none xl:shrink-0 [clip-path:ellipse(52%_41%_at_50%_48%)]"
               />
             </Link>
           </div>
 
-          <div className="flex items-center gap-12 pl-12">
-            {navigationButtons.slice(3).map(renderButton)}
+          <Link
+            href="/book"
+            onClick={() => setOpen(false)}
+            className=" flex min-h-11 items-center justify-self-end whitespace-nowrap bg-primary px-2 text-[11px] font-medium uppercase tracking-wide text-white sm:px-4 sm:text-xs xl:hidden"
+          >
+            FREE QUOTE
+          </Link>
 
+          <div className="hidden items-center gap-12 pl-12 xl:flex">
+            {navigationButtons.slice(3).map(renderButton)}
             <ArrowLink href="/book" className="px-6 py-3 text-xs">
               FREE QUOTE
             </ArrowLink>
           </div>
         </div>
 
-        {/* Mobile menu */}
         <div
           id="mobile-menu"
-          className={`${open ? 'flex' : 'hidden'} relative z-20
-                      max-h-[60dvh] flex-col items-center
-                      overflow-y-auto pb-3 pt-4 xl:hidden`}
+          className={`${open ? 'flex' : 'hidden'} max-h-[60dvh] flex-col items-center overflow-y-auto pb-3 pt-8 xl:hidden`}
         >
           {navigationButtons.map(renderButton)}
           {renderButton({ title: 'Privacy Policy', href: '/privacy' })}
