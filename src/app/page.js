@@ -4,18 +4,19 @@ import Hero from './components/Hero.js'
 import FleetPreview from '@/app/components/FleetPreview.jsx'
 import {PackagePreview} from './components/PackagePreview.jsx'
 import { PackageHeader, PackageQuestion} from './components/PackageShared.jsx'
+import { SectionTitle, Section, SectionLabel, SectionText, SectionHeading } from './components/Section.jsx'
 
 
 export default function Home() {
   return (
     <div>
       <div className="sd:p-1 lg:p-12">
-        <Hero/>
+        <Hero />
         <PackageHeader />
         <PackagePreview />
 
         <PackageQuestion />
-        <FleetPreview/>
+        <FleetPreview />
 
         <Reviews autoScroll={true} autoScrollInterval={500} />
       </div>

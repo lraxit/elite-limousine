@@ -1,13 +1,9 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
-import {
-  MapPinIcon,
-  CalendarDaysIcon,
-  UsersIcon,
-  ArrowRightIcon,
-} from '@heroicons/react/24/outline'
+import { MapPinIcon, CalendarDaysIcon, GiftIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
 
+import { packages } from '@/app/data/packages'
 import PickupLocation from './booking/PickupLocation'
 
 export default function QuickBooking() {
@@ -38,18 +34,22 @@ export default function QuickBooking() {
       </div>
 
       <div className="flex items-center gap-3 border border-slate-500 p-4">
-        <UsersIcon className="size-6 shrink-0 text-primary" />
+        <GiftIcon className="size-6 shrink-0 text-primary" />
 
-        <input
-          type="number"
-          name="passengers"
-          placeholder="Passengers"
-          aria-label="Passengers"
-          min={1}
-          max={50}
-          step={1}
-          className="w-full outline-none"
-        />
+        <select
+          name="package"
+          aria-label="Select package"
+          defaultValue=""
+          className="w-full min-w-0 cursor-pointer bg-transparent outline-none"
+        >
+          <option value="">Select package</option>
+
+          {Object.entries(packages).map(([slug, pkg]) => (
+            <option key={slug} value={slug}>
+              {pkg.title}
+            </option>
+          ))}
+        </select>
       </div>
 
       <button
