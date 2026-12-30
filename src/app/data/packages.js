@@ -1,12 +1,12 @@
 const images = '/images/packages'
 
 export const packages = {
-  'christmas-lights-tour': {
+  'holiday-lights-tour': {
     title: 'Holiday Lights Tour',
     description:
       'Celebrate the season with a Holiday lights tour alongside family and friends. Enjoy the holiday displays from the comfort of a limousine while our professional driver handles the driving.',
-    thumbnailImage: `${images}/christmas-lights-tour/thumbnail.png`,
-    images: [`${images}/christmas-lights-tour/thumbnail.png`],
+    thumbnailImage: `${images}/holiday-lights-tour/thumbnail.png`,
+    images: [`${images}/holiday-lights-tour/thumbnail.png`,],
     questions: [
       { id: 'areas', label: 'Preferred neighborhoods' },
       { id: 'duration', label: 'Requested tour length', placeholder: 'e.g. 2 hours' },

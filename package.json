@@ -12,7 +12,6 @@
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "2.2.0",
     "@hookform/resolvers": "^7.0.21",
-    "@marsidev/react-turnstile": "^1.7.0",
     "@stepperize/react": "^9.2.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
@@ -28,7 +27,6 @@
     "photoswipe": "^5.4.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-google-reviews": "^1.9.0",
     "react-hook-form": "^7.93.0",
     "resend": "^6.45.0",
     "zod": "^4.6.7"
