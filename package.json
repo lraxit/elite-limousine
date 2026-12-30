@@ -16,6 +16,7 @@
     "@stepperize/react": "^9.2.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
+    "botid": "^1.5.17",
     "embla-carousel": "9.0.0-rc04",
     "embla-carousel-auto-scroll": "9.0.0-rc04",
     "embla-carousel-autoplay": "9.0.0-rc04",

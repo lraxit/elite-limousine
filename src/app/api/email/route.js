@@ -4,6 +4,7 @@ import { cars } from '@/app/data/vehicles'
 import { packages } from '@/app/data/packages'
 import { localNow, maxBookingDate } from '@/app/lib/bookingDates'
 import { isValidAddress, addressFormatMessage } from '@/app/lib/bookingValidation'
+import { checkBotId } from 'botid/server'
 
 const field = (max) => z.string().trim().min(1).max(max)
 const unit = z.string().trim().max(60).default('')
@@ -164,6 +165,17 @@ const fail = (error, status) =>
   Response.json({ ok: false, error }, { status })
 
 export async function POST(request) {
+    const verification = await checkBotId()
+
+    if (verification.isBot) {
+      return Response.json(
+        {
+          ok: false,
+          error: 'Unable to verify your request. Please try again.',
+        },
+        { status: 403 },
+      )
+    }
   if (!request.headers.get('content-type')?.startsWith('application/json')) {
     return fail('Expected JSON', 415)
   }
