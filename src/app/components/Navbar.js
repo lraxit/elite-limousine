@@ -5,6 +5,7 @@ import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import ArrowLink from './ArrowLink'
+import Image from 'next/image'
 
 const navigationButtons = [
   { title: 'Home', href: '/' },
@@ -85,11 +86,15 @@ export default function Navbar() {
               aria-label="Elite Limousine home"
               className="absolute inset-x-0 top-0 flex justify-center"
             >
-              <img
-                src="/images/logo.png"
-                alt="Elite Limousine"
-                className="h-20 w-full object-contain drop-shadow-lg transition-transform duration-100 hover:scale-105 sm:h-24 xl:h-40 xl:w-auto xl:max-w-none xl:shrink-0 [clip-path:ellipse(52%_41%_at_50%_48%)]"
-              />
+<Image
+  src="/images/logo.png"
+  alt="Elite Limousine"
+  width={1860}
+  height={846}
+  sizes="(min-width: 1280px) 352px, (min-width: 640px) 211px, 176px"
+  loading="eager"
+  className="h-20 w-full object-contain drop-shadow-lg transition-transform duration-100 hover:scale-105 sm:h-24 xl:h-40 xl:w-auto xl:max-w-none xl:shrink-0 [clip-path:ellipse(52%_41%_at_50%_48%)]"
+/>
             </Link>
           </div>
 

@@ -540,39 +540,45 @@ function Choice({ name, value, children }) {
 
 function Vehicle() {
   const { setValue, register, clearErrors } = useBookingForm()
+
   if (!vehicles.length) return <p>{messages.noVehicles}</p>
+
   return (
     <div className="space-y-6">
       <fieldset>
         <legend className="sr-only">Choose a vehicle</legend>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map(([slug, car]) => (
+          {vehicles.map(([slug, car], index) => (
             <Choice key={slug} name="vehicle" value={slug}>
               {trip.showVehicleImages && car.thumbnailImage && (
                 <Image
                   src={car.thumbnailImage}
                   alt=""
-                  width={400}
-                  height={180}
+                  width={600}
+                  height={400}
+                  sizes="168px"
+                  loading={index === 0 ? 'eager' : 'lazy'}
                   className="h-28 w-full object-contain"
                 />
               )}
+
               <span className="font-serif text-xl text-(--booking-primary)">{car.model}</span>
-              {car.passengers && (
-                <span className="text-sm text-(--booking-muted)">
-                  {car.passengers} passengers
-                </span>
-              )}
+
+              {car.passengers && <span className="text-sm text-(--booking-muted)">{car.passengers} passengers</span>}
             </Choice>
           ))}
         </div>
+
         <ErrorMessage name="vehicle" />
       </fieldset>
+
       {trip.showPackages && (
         <div>
           <label htmlFor="package" className="text-sm font-medium">
             Package (optional)
           </label>
+
           <select
             id="package"
             className={input}
@@ -584,19 +590,20 @@ function Vehicle() {
             })}
           >
             <option value="">No package</option>
+
             {Object.entries(packages).map(([slug, pkg]) => (
               <option key={slug} value={slug}>
                 {pkg.title}
               </option>
             ))}
           </select>
+
           <ErrorMessage name="package" />
         </div>
       )}
     </div>
   )
 }
-
 function useBookingForm() {
   return useFormContext()
 }
