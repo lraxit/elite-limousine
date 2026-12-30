@@ -609,7 +609,8 @@ function Vehicle() {
                   width={600}
                   height={400}
                   sizes="168px"
-                  loading={index === 0 ? 'eager' : 'lazy'}
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  fetchPriority={slug === 'escalade-limousine' ? 'high' : 'auto'}
                   className="h-28 w-full object-contain"
                 />
               )}

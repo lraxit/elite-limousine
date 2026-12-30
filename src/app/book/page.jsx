@@ -1,15 +1,15 @@
+import { connection } from 'next/server'
 import BookingForm from '@/app/components/booking/BookingForm.jsx'
+import { createMetadata } from '@/app/utils/metadata'
 
-export default function BookPage() {
+export const metadata = createMetadata('book')
+
+export default async function BookPage() {
+  await connection()
+
   return (
-    <main className="min-h-screen bg-stone-50">
+    <main>
       <BookingForm />
     </main>
   )
-}
-
-export const metadata = {
-  alternates: {
-    canonical: 'https://www.elimoinc.com/book',
-  },
 }
