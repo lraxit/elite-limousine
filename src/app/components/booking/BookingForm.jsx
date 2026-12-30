@@ -103,8 +103,10 @@ const defaultValues = {
   package: '',
   pickup: '',
   pickupUnit: '',
+  pickupPlace: undefined,
   dropoff: '',
   dropoffUnit: '',
+  dropoffPlace: undefined,
   stops: [],
   date: '',
   time: '',
@@ -238,6 +240,7 @@ function readPlace(source, name) {
     return
   return { latitude, longitude, placeId }
 }
+/** @returns {import('zod').input<typeof bookingSchema>} */
 
 function initialBooking(query) {
   const vehicle = query.get('vehicle') || query.get('vehicleSlug') || ''
@@ -283,8 +286,56 @@ export default function BookingForm(props = {}) {
 
 function BookingFromUrl(props) {
   const query = useSearchParams()
-  const params = query ?? new URLSearchParams()
-  return <BookingSteps key={params.toString()} query={params} {...props} />
+  const search = query?.toString() ?? ''
+
+  if (query?.get('quick') === '1') {
+    return <QuickBookingSteps key={search} {...props} />
+  }
+
+  return <BookingSteps key={search} query={query ?? new URLSearchParams()} {...props} />
+}
+
+function QuickBookingSteps(props) {
+  const [params, setParams] = useState(null)
+  const loaded = useRef(false)
+
+  useEffect(() => {
+    if (loaded.current) return
+
+    loaded.current = true
+
+    const values = new URLSearchParams()
+
+    try {
+      const saved = sessionStorage.getItem('quickBooking')
+
+      sessionStorage.removeItem('quickBooking')
+
+      if (saved) {
+        const booking = JSON.parse(saved)
+
+        for (const [key, value] of Object.entries(booking)) {
+          if (typeof value === 'string') {
+            values.set(key, value)
+          }
+        }
+      }
+    } catch {
+      // Continue with an empty booking form.
+    }
+
+    setParams(values)
+  }, [])
+
+  if (!params) {
+    return (
+      <p role="status" className="py-10 text-center">
+        Loading booking form…
+      </p>
+    )
+  }
+
+  return <BookingSteps query={params} {...props} />
 }
 
 function BookingSteps({ onSubmit, query }) {
@@ -495,7 +546,7 @@ function ErrorMessage({ name }) {
   )
 }
 
-function Field({ name, label, type = 'text', rows, ...props }) {
+function Field({ name, label, type = 'text', rows = 3, ...props }) {
   const { register, getFieldState, formState } = useFormContext()
   const { invalid } = getFieldState(name, formState)
   const control = {
@@ -512,7 +563,7 @@ function Field({ name, label, type = 'text', rows, ...props }) {
         {label}
       </label>
       {type === 'textarea' ? (
-        <textarea {...control} rows={rows || 3} />
+        <textarea {...control} rows={rows} />
       ) : (
         <input {...control} type={type} />
       )}

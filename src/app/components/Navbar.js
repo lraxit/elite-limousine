@@ -78,23 +78,42 @@ export default function Navbar() {
             {navigationButtons.slice(0, 3).map(renderButton)}
           </div>
 
-          <div className="relative h-full w-[38vw] max-w-52 xl:w-72 xl:max-w-none">
-            <Link
-              href="/"
-              onClick={() => setOpen(false)}
-              aria-label="Elite Limousine home"
-              className="absolute inset-x-0 top-0 flex justify-center"
-            >
-              <Image
-                src="/images/logo.png"
-                alt="Elite Limousine"
-                width={1860}
-                height={846}
-                sizes="(min-width: 1280px) 352px, (min-width: 640px) 211px, 176px"
-                loading="eager"
-                className="h-20 w-full object-contain drop-shadow-lg transition-transform duration-100 hover:scale-105 sm:h-24 xl:h-40 xl:w-auto xl:max-w-none xl:shrink-0 [clip-path:ellipse(52%_41%_at_50%_48%)]"
-              />
-            </Link>
+          <div className="pointer-events-none relative h-full w-[38vw] max-w-52 xl:w-72 xl:max-w-none">
+            <div className="absolute inset-x-0 top-0 flex h-20 items-center justify-center sm:h-24 xl:h-40">
+              <div className="group relative w-full max-w-[176px] shrink-0 sm:max-w-[211px] xl:w-[352px] xl:max-w-none">
+                <Image
+                  src="/images/logo.png"
+                  alt="Elite Limousine"
+                  width={1860}
+                  height={846}
+                  sizes="(min-width: 1280px) 352px, (min-width: 640px) 211px, 176px"
+                  loading="eager"
+                  className="h-auto w-full drop-shadow-lg transition-transform duration-100 group-hover:scale-105"
+                />
+
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  aria-label="Elite Limousine home"
+                  className="pointer-events-none absolute inset-0 z-10"
+                >
+                  <svg
+                    viewBox="0 0 1860 846"
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full overflow-visible"
+                  >
+                    <ellipse
+                      cx="930"
+                      cy="406"
+                      rx="930"
+                      ry="350"
+                      fill="transparent"
+                      className="pointer-events-auto cursor-pointer"
+                    />
+                  </svg>
+                </Link>
+              </div>
+            </div>
           </div>
 
           <Link
