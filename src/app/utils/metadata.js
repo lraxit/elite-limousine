@@ -105,7 +105,14 @@ export function createMetadata(page, slug) {
     path += `/${encodeURIComponent(slug)}`
   }
 
-  const name = item.title || item.name || slug.replaceAll('-', ' ')
+  const name =
+    item.title ||
+    item.model ||
+    item.name ||
+    slug
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ')
   const title = page === 'home' ? name : `${name} | ${brand}`
   const description = item.description || pages[page].description
   const url = new URL(path, domain).href

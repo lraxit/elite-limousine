@@ -1,15 +1,17 @@
 'use client'
 
+import { useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { MapPinIcon, CalendarDaysIcon, GiftIcon, ArrowRightIcon } from '@heroicons/react/24/outline'
+import { MapPinIcon, CalendarDaysIcon, GiftIcon, ArrowRightIcon, XMarkIcon } from '@heroicons/react/24/outline'
 
 import { packages } from '@/app/data/packages'
 import PickupLocation from './booking/PickupLocation'
 
 export default function QuickBooking() {
   const pathname = usePathname()
+  const [closed, setClosed] = useState(false)
 
-  if (pathname === '/book') {
+  if (pathname === '/book' || closed) {
     return null
   }
 
@@ -22,27 +24,35 @@ export default function QuickBooking() {
                  bg-white p-2 shadow-xl
                  lg:bottom-4 lg:w-4/5 lg:grid-cols-4 lg:gap-3 lg:p-4"
     >
+      {/* Close button */}
+      <button
+        type="button"
+        aria-label="Close quick booking"
+        onClick={() => setClosed(true)}
+        className="absolute -top-8 right-0 z-10 grid size-7
+             cursor-pointer place-items-center rounded-full
+             border border-slate-200 bg-white text-primary-dark
+             shadow-md hover:bg-primary hover:text-white
+             lg:-right-3 lg:-top-3 lg:size-8"
+      >
+        <XMarkIcon className="size-4 lg:size-5" />
+      </button>
+
+      {/* Pickup location */}
       <div className="hidden items-center gap-3 border border-slate-500 p-4 lg:flex">
         <MapPinIcon className="size-6 shrink-0 text-primary" />
 
-        <PickupLocation
-          name="pickup"
-          placeholder="Pickup location"
-          required={false}
-        />
+        <PickupLocation name="pickup" placeholder="Pickup location" required={false} />
       </div>
 
+      {/* Pickup date */}
       <div className="hidden items-center gap-3 border border-slate-500 p-4 lg:flex">
         <CalendarDaysIcon className="size-6 shrink-0 text-primary" />
 
-        <input
-          type="date"
-          name="date"
-          aria-label="Pickup date"
-          className="w-full outline-none"
-        />
+        <input type="date" name="date" aria-label="Pickup date" className="w-full outline-none" />
       </div>
 
+      {/* Package selection */}
       <div className="flex min-w-0 items-center gap-2 border border-slate-500 p-3 lg:gap-3 lg:p-4">
         <GiftIcon className="size-5 shrink-0 text-primary lg:size-6" />
 
@@ -62,6 +72,7 @@ export default function QuickBooking() {
         </select>
       </div>
 
+      {/* Submit */}
       <button
         type="submit"
         className="flex cursor-pointer items-center justify-between
