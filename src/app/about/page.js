@@ -46,6 +46,9 @@ const serviceAreas = [
 ]
 
 
+import { createMetadata } from '@/app/utils/metadata.js'
+
+export const metadata = createMetadata('about')
 
 
 export default function About() {

@@ -2,6 +2,10 @@ import { cars } from '../data/vehicles.js'
 import VehicleCard from '../components/VehicleCard.js'
 import Divider from '../components/Divider.jsx'
 
+import { createMetadata } from '@/app/utils/metadata.js'
+
+export const metadata = createMetadata('fleet')
+
 export default function Fleet() {
   return (
     <div className="p-12">
@@ -19,10 +23,3 @@ export default function Fleet() {
     </div>
   )
 }
-
-export const metadata = {
-  alternates: {
-    canonical: 'https://www.elimoinc.com/fleet',
-  },
-}
-

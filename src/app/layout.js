@@ -16,18 +16,22 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata = {
-  title: 'Elite Limousine',
-  description: `Serving NorCal 41 years`,
-}
+const domain = 'https://www.elimoinc.com'
+
+import { createMetadata } from '@/app/utils/metadata.js'
+
+export const metadata = createMetadata('home')
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         <Analytics />
         <SpeedInsights />
-        <QuickBooking/>
+        <QuickBooking />
         <Navbar />
         {children}
         <Footer />

@@ -2,6 +2,14 @@ import { notFound } from 'next/navigation'
 import { packages } from '../../data/packages'
 import ArrowLink from '../../components/ArrowLink'
 
+import { createMetadata } from '@/app/utils/metadata'
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+
+  return createMetadata('packages', slug)
+}
+
 
 export function generateStaticParams() {
   return Object.keys(packages).map((slug) => ({ slug }))
@@ -30,13 +38,4 @@ export default async function PackagePage({ params }) {
       </div>
     </main>
   )
-}
-export async function generateMetadata({ params }) {
-  const { slug } = await params
-
-  return {
-    alternates: {
-      canonical: `https://www.elimoinc.com/packages/${slug}`,
-    },
-  }
 }

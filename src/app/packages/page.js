@@ -4,6 +4,10 @@ import { Section, SectionLabel, SectionHeading, SectionText } from '../component
 
 import {PackageCard, PackageHeader, PackageQuestion} from '../components/PackageShared.jsx'
 
+import { createMetadata } from '@/app/utils/metadata.js'
+
+export const metadata = createMetadata('packages')
+
 export default function Packages() {
   return (
     <main>
@@ -20,11 +24,4 @@ export default function Packages() {
       </div>
     </main>
   )
-}
-
-
-export const metadata = {
-  alternates: {
-    canonical: 'https://www.elimoinc.com/packages',
-  },
 }

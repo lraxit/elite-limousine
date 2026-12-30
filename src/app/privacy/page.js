@@ -99,6 +99,11 @@ const sections = [
   },
 ]
 
+
+import { createMetadata } from '@/app/utils/metadata.js'
+
+export const metadata = createMetadata('privacy')
+
 export default function Privacy() {
   return (
     <main className="bg-[#F8F7F4] px-12 pb-24 pt-24 text-primary-dark">

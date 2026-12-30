@@ -11,6 +11,14 @@ import {
   SectionText,
 } from '@/app/components/Section'
 
+import { createMetadata } from '@/app/utils/metadata'
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params
+
+  return createMetadata('fleet', slug)
+}
+
 export default async function VehiclePage({ params }) {
   const { slug } = await params
 
@@ -83,14 +91,4 @@ export default async function VehiclePage({ params }) {
       </Section>
     </main>
   )
-}
-
-export async function generateMetadata({ params }) {
-  const { slug } = await params
-
-  return {
-    alternates: {
-      canonical: `https://www.elimoinc.com/fleet/${slug}`,
-    },
-  }
 }
