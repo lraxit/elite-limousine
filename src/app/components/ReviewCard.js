@@ -75,7 +75,7 @@ export default function ReviewCard({
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-serif text-lg font-medium text-primary-dark">{name}</h3>
 
-          <p className="text-[10px] uppercase tracking-[0.15em] text-slate-500">
+          <p className="text-[10px] uppercase tracking-[0.15em] text-slate-600">
             {date &&
               new Date(date).toLocaleDateString('en-US', {
                 month: 'long',
@@ -86,9 +86,8 @@ export default function ReviewCard({
 
         <img src="/images/Google_Favicon_2025.svg" alt="Google" className="size-5 shrink-0" />
       </div>
-
       {/* Rating */}
-      <div className="relative mb-4 flex items-center gap-1" aria-label={`${stars} out of 5 stars`}>
+      <div role="img" className="relative mb-4 flex items-center gap-1" aria-label={`${stars} out of 5 stars`}>
         {Array.from({ length: 5 }, (_, index) => (
           <StarIcon
             key={index}

@@ -70,7 +70,7 @@ export default async function Reviews({ autoScroll = false, minStars = 4, autoSc
                 <div className="flex items-baseline gap-2">
                   <span className="text-6xl leading-none tracking-tight text-primary-dark">{rating.toFixed(1)}</span>
 
-                  <span className="text-xl text-slate-500">/ 5.0</span>
+                  <span className="text-xl text-slate-600">/ 5.0</span>
                 </div>
 
                 {/* Fractional stars */}
@@ -93,7 +93,7 @@ export default async function Reviews({ autoScroll = false, minStars = 4, autoSc
                 </span>
 
                 {reviewsCount != null && (
-                  <p className="text-sm tracking-wide text-slate-500">
+                  <p className="text-sm tracking-wide text-slate-600">
                     Based on{' '}
                     <span className="font-semibold text-primary-dark">
                       {Number(reviewsCount).toLocaleString('en-US')}
