@@ -23,6 +23,7 @@
     "embla-carousel-react": "9.0.0-rc04",
     "embla-carousel-wheel-gestures": "9.0.0-rc02",
     "flightbyte": "^1.0.1",
+    "motion": "^12.43.0",
     "next": "16.4.6",
     "photoswipe": "^5.4.4",
     "react": "19.3.0",

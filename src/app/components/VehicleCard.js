@@ -1,63 +1,52 @@
+import Image from 'next/image'
 import Link from 'next/link'
-import Divider from './Divider'
-import {
-  ArrowRightIcon,
-  UsersIcon
-} from '@heroicons/react/24/outline'
+import { ArrowRightIcon, UsersIcon } from '@heroicons/react/24/outline'
 
-export default function VehicleCard({
-  slug,
-  car,
-  priority = false
-}) {
+export default function VehicleCard({ slug, car, priority = false }) {
+  if (!car.inService) return null
+
   return (
-    <article className="group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-300 bg-stone-50 transition-colors duration-300 hover:border-primary">
-      {/* Vehicle Showcase */}
-      <div className="relative overflow-hidden bg-linear-to-b from-slate-200 to-stone-50">
-        {/* Top Information */}
-        <div className="relative z-10 flex items-center justify-between gap-3 px-5 pt-5">
-          <span className="text-xs font-semibold uppercase tracking-widest text-primary">The Elite Fleet</span>
-
-          <div className="flex items-center gap-2 text-xs font-medium text-primary-dark">
-            <UsersIcon className="size-5 shrink-0 text-primary" />
-            <span>{car.passengers} Guests</span>
-          </div>
-        </div>
-
-        {/* Vehicle Image */}
-        <div className="flex items-center justify-center px-5 py-4 sm:h-56 lg:h-44">
-          <img
-            src={car.thumbnailImage}
-            alt={car.model}
-            draggable={false}
-            loading={priority ? 'eager' : 'lazy'}
-            decoding="async"
-            className="h-full w-full object-contain transition-transform duration-500 ease-out motion-safe:group-hover:scale-105"
-          />
-        </div>
+    <Link
+      href={`/fleet/${slug}`}
+      className="group block h-full w-full min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+    >
+      {/* Vehicle image */}
+      <div className="relative aspect-[2/1] overflow-hidden rounded-lg bg-slate-100">
+        <Image
+          src={car.thumbnailImage}
+          alt=""
+          fill
+          sizes="(max-width: 767px) 100vw, (max-width: 1280px) 50vw, 624px"
+          loading={priority ? 'eager' : 'lazy'}
+          draggable={false}
+          className="object-contain p-[5%] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+        />
       </div>
 
-      <Divider w="10%" h="2px" className="mx-6 my-3" />
+      {/* Vehicle information */}
+      <div className="flex items-center justify-between gap-4 py-5">
+        <div>
+          <h2 className="font-serif text-2xl leading-tight tracking-tight text-primary-dark group-hover:text-primary lg:text-3xl">
+            {car.model}
+          </h2>
 
-      <div className="flex flex-1 flex-col px-6 pb-6 pt-2">
-        <h2 className="font-serif text-2xl leading-tight tracking-tight text-primary-dark sm:text-3xl">{car.model}</h2>
-
-        <p className="mb-6 mt-3 font-serif text-base italic leading-relaxed text-slate-600">{car.description}</p>
-
-        {/* Vehicle Details Link */}
-        <div className="mt-auto border-t border-slate-300 pt-4">
-          <Link
-            href={`/fleet/${slug}`}
-            className="flex items-center justify-between gap-4 after:absolute after:inset-0"
-          >
-            <span className="text-xs font-semibold uppercase tracking-widest text-primary">Book Vehicle</span>
-
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-sm bg-primary text-white transition-colors duration-300 group-hover:bg-primary-dark">
-              <ArrowRightIcon className="size-5 transition-transform duration-300 motion-safe:group-hover:translate-x-0.5" />
-            </span>
-          </Link>
+          <p className="mt-2 flex items-center gap-2 text-sm text-slate-600">
+            <UsersIcon
+              aria-hidden="true"
+              className="size-5 shrink-0 text-primary"
+            />
+            {car.passengers} passengers
+          </p>
         </div>
+
+        {/* Arrow */}
+        <span
+          aria-hidden="true"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary/25 text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white"
+        >
+          <ArrowRightIcon className="size-5" />
+        </span>
       </div>
-    </article>
+    </Link>
   )
 }

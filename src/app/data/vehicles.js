@@ -25,7 +25,7 @@ images: [
   },
   'lincoln-limousine': {
     model: 'Lincoln Limousine',
-    inService: true,
+    inService: false,
     passengers: '10-12',
     description: 'Raven Black Nova Ultra-Stretch Lincoln Limousine',
     thumbnailImage: `${limoimages}/lincoln.png`,
