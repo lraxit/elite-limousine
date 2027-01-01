@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, UsersIcon } from '@heroicons/react/24/outline'
@@ -51,6 +52,7 @@ export default function FleetShowroom({ vehicles }) {
   const name = modelName(car.model)
   const type = car.model.slice(name.length).trim()
 
+  preload('/images/fleet/lakeside.webp', { as: 'image', fetchPriority: 'high' })
   useReveal(root, index, direction, previous === -1)
 
   function select(next, step = Math.sign(next - index)) {
