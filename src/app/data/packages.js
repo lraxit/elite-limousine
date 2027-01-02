@@ -1,31 +1,6 @@
 const images = '/images/packages'
 
 export const packages = {
-  'holiday-lights-tour': {
-    title: 'Holiday Lights Tour',
-    description:
-      'Celebrate the season with a Holiday lights tour alongside family and friends. Enjoy the holiday displays from the comfort of a limousine while our professional driver handles the driving.',
-    thumbnailImage: `${images}/holiday-lights-tour/thumbnail.png`,
-    images: [`${images}/holiday-lights-tour/thumbnail.png`,],
-    questions: [
-      { id: 'areas', label: 'Preferred neighborhoods' },
-      { id: 'duration', label: 'Requested tour length', placeholder: 'e.g. 2 hours' },
-    ],
-  },
-  quinceanera: {
-    title: 'Quinceañera Transportation',
-    description: 'Celebrate her special day in style with luxury transportation fit for a quinceañera. From the grand entrance to the final dance, Elite Limousine provides an elegant and memorable experience for the guest of honor, her court, and loved ones, making every moment of her milestone celebration unforgettable.',
-    thumbnailImage: `${images}/quinceanera/thumbnail.png`,
-    images: [],
-    questions: [],
-  },
-  concerts: {
-    title: 'Concerts & Sporting Events',
-    description: 'Avoid the stress of parking and traffic and start the party prior to arriving at your event.',
-    thumbnailImage: `${images}/concerts/thumbnail.png`,
-    images: [],
-    questions: [],
-  },
   prom: {
     title: 'Prom & Graduation',
     description:
@@ -37,6 +12,33 @@ export const packages = {
       { id: 'venue', label: 'Event venue' },
     ],
   },
+  quinceanera: {
+    title: 'Quinceañera Transportation',
+    description:
+      'Celebrate her special day in style with luxury transportation fit for a quinceañera. From the grand entrance to the final dance, Elite Limousine provides an elegant and memorable experience for the guest of honor, her court, and loved ones, making every moment of her milestone celebration unforgettable.',
+    thumbnailImage: `${images}/quinceanera/thumbnail.png`,
+    images: [],
+    questions: [],
+  },
+  wedding: {
+    title: 'Weddings',
+    description:
+      'Let us help make your wedding day as wonderful and stress-free as possible. From arriving at your ceremony to heading off on your honeymoon, our professional chauffeurs provide courteous service and comfortable transportation. Let us handle the driving while you enjoy your special day.',
+    thumbnailImage: `${images}/wedding/thumbnail.jpg`,
+    images: [],
+    questions: [
+      { id: 'ceremony', label: 'Ceremony location' },
+      { id: 'reception', label: 'Reception location' },
+    ],
+  },
+  concerts: {
+    title: 'Concerts & Sporting Events',
+    description: 'Avoid the stress of parking and traffic and start the party prior to arriving at your event.',
+    thumbnailImage: `${images}/concerts/thumbnail.png`,
+    images: [],
+    questions: [],
+  },
+
   corporate: {
     title: 'Corporate Sedan & Town Car Service',
     description:
@@ -58,17 +60,6 @@ export const packages = {
       { id: 'flightTime', label: 'Scheduled arrival or departure', type: 'time' },
     ],
   },
-  wedding: {
-    title: 'Weddings',
-    description:
-      'Let us help make your wedding day as wonderful and stress-free as possible. From arriving at your ceremony to heading off on your honeymoon, our professional chauffeurs provide courteous service and comfortable transportation. Let us handle the driving while you enjoy your special day.',
-    thumbnailImage: `${images}/wedding/thumbnail.jpg`,
-    images: [],
-    questions: [
-      { id: 'ceremony', label: 'Ceremony location' },
-      { id: 'reception', label: 'Reception location' },
-    ],
-  },
   birthday: {
     title: 'Birthday Celebrations',
     description:
@@ -84,5 +75,16 @@ export const packages = {
     thumbnailImage: `${images}/wine-tours/thumbnail.jpg`,
     images: [],
     questions: [{ id: 'wineries', label: 'Wineries you plan to visit', type: 'textarea' }],
+  },
+  'holiday-lights-tour': {
+    title: 'Holiday Lights Tour',
+    description:
+      'Celebrate the season with a Holiday lights tour alongside family and friends. Enjoy the holiday displays from the comfort of a limousine while our professional driver handles the driving.',
+    thumbnailImage: `${images}/holiday-lights-tour/thumbnail.png`,
+    images: [`${images}/holiday-lights-tour/thumbnail.png`],
+    questions: [
+      { id: 'areas', label: 'Preferred neighborhoods' },
+      { id: 'duration', label: 'Requested tour length', placeholder: 'e.g. 2 hours' },
+    ],
   },
 }

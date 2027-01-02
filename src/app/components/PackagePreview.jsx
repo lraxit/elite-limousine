@@ -2,6 +2,7 @@ import { packages } from '@/app/data/packages'
 import { Section } from '@/app/components/Section'
 import { PackageCard } from './PackageShared'
 import ShowMore from '@/app/components/ShowMore'
+import ArrowLink from './ArrowLink'
 
 export function PackagePreview() {
   return (
@@ -15,6 +16,9 @@ export function PackagePreview() {
             <PackageCard key={slug} slug={slug} pkg={pkg} />
           ))}
         </ShowMore>
+              <ArrowLink href="/packages" className="my-5">
+        Browse all Packages
+      </ArrowLink>
       </Section>
     </div>
   )
