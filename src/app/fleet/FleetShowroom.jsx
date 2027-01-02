@@ -2,13 +2,14 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon, UsersIcon } from '@heroicons/react/24/outline'
 import { animate } from 'motion/mini'
 
 /** @type {[number, number, number, number]} */
 const ease = [0.2, 0.75, 0.2, 1]
+const vehicleSizes = '(max-width: 759px) 100vw, (max-width: 1440px) 58vw, 840px'
 const number = value => String(value).padStart(2, '0')
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -31,7 +32,8 @@ function useReveal(root, index, direction, initial) {
       }, { duration, delay, ease }))
     }
 
-    reveal('car', `translateX(${direction * 14}%) scale(.97)`, .72)
+    const mobile = window.matchMedia('(max-width: 759px)').matches
+    reveal('car', `translateX(${direction * (mobile ? 32 : 14)}%) scale(.97)`, mobile ? 0.4 : 0.72)
     reveal('model', 'translateY(70%)', .54, .03)
     reveal('type', 'translateY(65%)', .54, .09)
     reveal('seats', 'translateY(10px)', .42, .15)
@@ -44,6 +46,7 @@ function useReveal(root, index, direction, initial) {
 export default function FleetShowroom({ vehicles }) {
   const root = useRef(null)
   const drag = useRef(null)
+  const activeLayer = useRef(null)
   const [slide, setSlide] = useState({ index: 0, previous: -1, direction: 1 })
   const [pending, setPending] = useState(null)
   const { index, previous, direction } = slide
@@ -91,31 +94,90 @@ export default function FleetShowroom({ vehicles }) {
     select(target, step)
   }
 
+  // Only the visible vehicle follows the finger. A completed swipe keeps its
+  // offset until the image is ready and React applies the outgoing transform.
+  function settle(layer) {
+    const from = layer.style.transform
+    if (!from || from === 'none') return
+    layer.style.transform = 'none'
+    if (!reduced()) {
+      layer.animate([{ transform: from }, { transform: 'none' }], {
+        duration: 200,
+        easing: 'cubic-bezier(.2,.75,.2,1)',
+      })
+    }
+  }
+
+  useLayoutEffect(() => {
+    if (!pending && !drag.current && activeLayer.current) settle(activeLayer.current)
+  }, [pending, index])
+
   function startDrag(event) {
-    if (!event.isPrimary || event.button !== 0 || count < 2) return
+    if (!event.isPrimary || event.button !== 0 || count < 2 || drag.current) return
     event.currentTarget.setPointerCapture(event.pointerId)
-    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId, reduce: reduced() }
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      id: event.pointerId,
+      time: event.timeStamp,
+      width: event.currentTarget.clientWidth,
+      axis: null,
+      reduce: reduced(),
+      mobile: window.matchMedia('(max-width: 759px)').matches,
+      layer: activeLayer.current,
+    }
   }
 
   function followDrag(event) {
     const start = drag.current
-    if (!start || start.id !== event.pointerId || start.reduce) return
+    if (!start || start.id !== event.pointerId || start.layer !== activeLayer.current) return
     const dx = event.clientX - start.x
-    if (Math.abs(dx) < Math.abs(event.clientY - start.y)) return
-    event.currentTarget.style.transform = `translateX(${Math.max(-64, Math.min(64, dx * .32))}px)`
+    const dy = event.clientY - start.y
+
+    // Ignore tap jitter and lock the axis once, leaving vertical scroll to the browser.
+    if (!start.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return
+      start.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y'
+      if (start.axis === 'x') {
+        // Start fetching only the indicated car while the finger is still down.
+        const target = ((pending?.target ?? index) + (dx < 0 ? 1 : -1) + count) % count
+        if (target !== previous && target !== index) {
+          const { props } = getImageProps({
+            src: vehicles[target].thumbnailImage,
+            alt: '',
+            width: 1536,
+            height: 1024,
+            sizes: vehicleSizes,
+          })
+          preload(props.src, { as: 'image', imageSrcSet: props.srcSet, imageSizes: props.sizes })
+        }
+        start.layer.getAnimations().forEach((animation) => animation.cancel())
+      }
+    }
+    if (start.axis !== 'x' || start.reduce) return
+
+    const limit = start.mobile ? Math.min(150, start.width * 0.35) : Math.min(64, start.width * 0.1)
+    const offset = limit * Math.tanh(dx / limit)
+    start.layer.style.transform = `translateX(${offset}px)`
   }
 
   function endDrag(event) {
     const start = drag.current
     if (!start || start.id !== event.pointerId) return
     drag.current = null
-    const stage = event.currentTarget
+    if (start.layer !== activeLayer.current) return
+
     const dx = event.clientX - start.x
-    const from = stage.style.transform
-    stage.style.transform = ''
-    if (from && !start.reduce) animate(stage, { transform: [from, 'none'] }, { duration: .35, ease })
-    if (event.type === 'pointerup' && Math.abs(dx) > Math.max(36, Math.abs(event.clientY - start.y))) {
+    const distance = Math.abs(dx)
+    const elapsed = Math.max(1, event.timeStamp - start.time)
+    const horizontal = start.axis !== 'y' && distance > Math.abs(event.clientY - start.y)
+    const threshold = Math.min(64, Math.max(32, start.width * 0.12))
+    const flick = distance >= 20 && distance / elapsed >= 0.45
+
+    if (event.type === 'pointerup' && horizontal && (distance >= threshold || flick)) {
       move(dx < 0 ? 1 : -1)
+    } else if (start.axis === 'x') {
+      settle(start.layer)
     }
   }
 
@@ -133,15 +195,22 @@ export default function FleetShowroom({ vehicles }) {
         <div
           aria-hidden="true"
           className="elite-fleet-scenery"
-          style={{ transform: `translateX(${count > 1 ? 1.5 - 3 * index / (count - 1) : 0}%)` }}
+          style={{ transform: `translateX(${count > 1 ? 1.5 - (3 * index) / (count - 1) : 0}%)` }}
         />
         <div className="elite-fleet-layout">
           <div className="elite-fleet-intro">
             <h1 className="elite-fleet-label">Our fleet</h1>
             <div aria-live="polite" aria-atomic="true">
               <h2 className="elite-fleet-title">
-                <span><span data-reveal="model">{name}</span></span>
-                {type && <em> <span data-reveal="type">{type}</span></em>}
+                <span>
+                  <span data-reveal="model">{name}</span>
+                </span>
+                {type && (
+                  <em>
+                    {' '}
+                    <span data-reveal="type">{type}</span>
+                  </em>
+                )}
               </h2>
               <p className="elite-fleet-seats" data-reveal="seats">
                 <UsersIcon aria-hidden="true" /> {car.passengers} passengers
@@ -164,11 +233,21 @@ export default function FleetShowroom({ vehicles }) {
               return (
                 <div
                   key={vehicle.slug}
+                  ref={active ? activeLayer : null}
                   className="elite-fleet-layer"
                   aria-hidden={!active}
-                  style={{ transform: active ? 'none' : `translateX(${-direction * 10}%) scale(.97)` }}
+                  style={{
+                    transform: active
+                      ? 'none'
+                      : `translateX(calc(${-direction} * var(--fleet-travel, 10%))) scale(.97)`,
+                  }}
                 >
-                  <div className="elite-fleet-vehicle" style={{ position: 'absolute' }} data-vehicle={vehicle.slug} data-reveal={active ? 'car' : undefined}>
+                  <div
+                    className="elite-fleet-vehicle"
+                    style={{ position: 'absolute' }}
+                    data-vehicle={vehicle.slug}
+                    data-reveal={active ? 'car' : undefined}
+                  >
                     <span className="elite-fleet-shadow" aria-hidden="true" />
                     <Image
                       width={1536}
@@ -176,7 +255,7 @@ export default function FleetShowroom({ vehicles }) {
                       style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
                       src={vehicle.thumbnailImage}
                       alt={vehicle.model}
-                      sizes="(max-width: 759px) 100vw, (max-width: 1440px) 58vw, 840px"
+                      sizes={vehicleSizes}
                       loading="eager"
                       fetchPriority="high"
                       draggable={false}
@@ -239,7 +318,7 @@ export default function FleetShowroom({ vehicles }) {
                   src={vehicle.thumbnailImage}
                   alt=""
                   sizes="(max-width: 759px) 24vw, 152px"
-                  loading={i === index ? "eager" : "lazy"}
+                  loading={i === index ? 'eager' : 'lazy'}
                   draggable={false}
                 />
               </span>
@@ -253,8 +332,10 @@ export default function FleetShowroom({ vehicles }) {
       )}
       <noscript>
         <nav aria-label="All vehicles" className="flex flex-wrap justify-center gap-6 py-6 underline">
-          {vehicles.map(vehicle => (
-            <a href={`/fleet/${vehicle.slug}`} key={vehicle.slug}>{vehicle.model}</a>
+          {vehicles.map((vehicle) => (
+            <a href={`/fleet/${vehicle.slug}`} key={vehicle.slug}>
+              {vehicle.model}
+            </a>
           ))}
         </nav>
       </noscript>
@@ -555,7 +636,7 @@ const showroomCss = `
   .elite-fleet-title { font-size: clamp(2rem, 9.6vw, 3.5rem); margin-block: .9rem .8rem; }
   .elite-fleet-title > span, .elite-fleet-title em { display: inline; margin: 0; padding: 0; }
   .elite-fleet-seats { font-size: .9rem; justify-content: center; gap: .4rem; }
-  .elite-fleet-stage { margin-block: .25rem -.25rem; }
+  .elite-fleet-stage { --fleet-travel: 40%; margin-block: .25rem -.25rem; }
   .elite-fleet-controls { grid-area: controls; position: static; justify-content: center; gap: 1rem; }
   .elite-fleet-controls button { width: 2.75rem; height: 2.75rem; }
   .elite-fleet-actions { justify-content: center; gap: clamp(1rem, 6vw, 2.2rem); margin-top: 1.35rem; }
